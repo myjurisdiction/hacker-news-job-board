@@ -1,9 +1,13 @@
-import DataTable from "./data-table";
+import { useState } from "react";
+import { JobList } from "./JobList";
 
 export default function App() {
+  const [message, setMessage] = useState("Hello World!");
+
   return (
     <div>
-      <DataTable />
+      {message}
+      <JobList />
     </div>
   );
 }
