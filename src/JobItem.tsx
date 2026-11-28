@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 interface IJobItem {
   id: number;
+  onLoadChunks: (value: boolean) => void;
 }
 
 type HackerNewsItem = {
@@ -14,29 +15,20 @@ type HackerNewsItem = {
   url?: string;
 };
 
-export const JobItem: React.FC<IJobItem> = ({ id }) => {
+export const JobItem: React.FC<IJobItem> = ({ id, onLoadChunks }) => {
   const [dataItem, setDataItem] = useState<HackerNewsItem>();
+  const [showUnderLine, setShowUnderLine] = useState(false);
 
   useEffect(() => {
     async function fetchDataItem() {
       try {
+        onLoadChunks(true);
         const response = await fetch(
           `https://hacker-news.firebaseio.com/v0/item/${id}.json`,
         );
 
         const responseJson = await response.json();
-
-        /**
-         * {
-    "by": "OBrien_1107",
-    "id": 50608390,
-    "score": 1,
-    "time": 1795417268,
-    "title": "CollectWise (YC F24) Is Hiring",
-    "type": "job",
-    "url": "https://www.ycombinator.com/companies/collectwise/jobs/lgobCse-founding-customer-success-manager"
-}
-         */
+        onLoadChunks(false);
 
         if (responseJson) {
           setDataItem(responseJson);
@@ -49,20 +41,63 @@ export const JobItem: React.FC<IJobItem> = ({ id }) => {
     fetchDataItem();
   }, [id]);
 
+  const handeOnMouseEnter = () => {
+    setShowUnderLine(true);
+  };
+  const handleOnMouseLeave = () => {
+    setShowUnderLine(false);
+  };
+
+  if (!dataItem) {
+    return null;
+  }
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <h5>{dataItem?.title}</h5>
-      <div style={{ display: "flex", gap: 2 }}>
-        <p>By : {dataItem?.by ?? ""}</p>
-        {"."}
-        <p>
-          {dataItem?.time ? new Date(dataItem.time).toLocaleDateString() : ""}
-        </p>
-        {","}
-        <p>
-          {dataItem?.time ? new Date(dataItem.time).toLocaleTimeString() : ""}
-        </p>
-      </div>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 3,
+        border: "1px solid grey",
+        margin: "2px 0",
+        padding: "8px 8px",
+        width: "350px",
+        borderRadius: "4px",
+        background: "#00ffe94a",
+      }}
+    >
+      {dataItem && (
+        <>
+          <a
+            href={
+              dataItem.url ??
+              `https://news.ycombinator.com/item?id=${dataItem.id}`
+            }
+            style={{
+              color: "black",
+              fontWeight: 600,
+              textDecoration: showUnderLine ? "underline" : "none",
+            }}
+            onMouseEnter={handeOnMouseEnter}
+            onMouseLeave={handleOnMouseLeave}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {dataItem.title}
+          </a>
+          <div style={{ display: "flex", gap: 2 }}>
+            <div>By : {dataItem?.by ?? ""}</div>
+            <div>
+              {dataItem?.time &&
+                `, ${new Date(dataItem.time).toLocaleDateString()}`}
+            </div>
+            <div>
+              {dataItem?.time &&
+                `, ${new Date(dataItem.time).toLocaleTimeString()}`}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };
